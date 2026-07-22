@@ -1,0 +1,1 @@
+export function StatCard({ label, value, note }: { label: string; value: string | number; note: string }) { return <div className="rounded-2xl border border-white/8 bg-[#0b0b0c] p-5"><p className="text-sm text-white/40">{label}</p><strong className="mt-5 block text-3xl tracking-[-.04em]">{value}</strong><p className="mt-2 text-xs text-white/30">{note}</p></div>; }

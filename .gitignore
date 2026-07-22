@@ -1,7 +1,58 @@
+# Local project context (intentionally private to this workspace)
 context/
-*.pem
+
+# Dependencies and temporary dependency backups
 node_modules/
+.node_modules-*/
+
+# Next.js, Vercel, and build output
+.next/
+out/
+dist/
+build/
+.vercel/
+.turbo/
+.cache/
+*.tsbuildinfo
+
+# Tests and coverage
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+
+# Environment files and credentials
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc.local
+
+# Supabase local development state
+supabase/.branches/
+supabase/.temp/
+
+# Package-manager and runtime logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Operating-system metadata
 .DS_Store
 ._*
 .AppleDouble
+Thumbs.db
+Desktop.ini

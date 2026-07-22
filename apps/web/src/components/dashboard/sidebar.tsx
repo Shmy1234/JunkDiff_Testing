@@ -1,0 +1,5 @@
+import Link from "next/link";
+import { Github, LayoutDashboard, Settings, ShieldCheck } from "lucide-react";
+import { Brand } from "@/components/brand";
+
+export function Sidebar() { return <aside className="hidden min-h-screen w-64 shrink-0 border-r border-white/8 bg-[#080808] p-5 lg:block"><Brand /><nav className="mt-12 space-y-1"><Link href="/dashboard" className="flex items-center gap-3 rounded-xl bg-white/7 px-3 py-3 text-sm"><LayoutDashboard size={17} />Overview</Link><span className="flex items-center gap-3 px-3 py-3 text-sm text-white/40"><Github size={17} />Repositories</span><span className="flex items-center gap-3 px-3 py-3 text-sm text-white/40"><ShieldCheck size={17} />Reviews</span><span className="flex items-center gap-3 px-3 py-3 text-sm text-white/40"><Settings size={17} />Settings</span></nav><div className="mt-[calc(100vh-390px)] rounded-xl border border-white/8 bg-white/[.025] p-4"><p className="text-xs font-semibold">GitHub App connected</p><p className="mt-1 text-xs text-white/35">Repository access synced</p><button className="mt-4 text-xs text-[var(--sunrise)]">Manage installation ↗</button></div></aside>; }
