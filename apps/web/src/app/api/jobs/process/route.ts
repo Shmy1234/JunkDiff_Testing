@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { processNextReviewJob } from "@/lib/reviews/process-review";
 
-export async function POST(request: Request) {
-  if (request.headers.get("authorization") !== `Bearer ${process.env.JOB_PROCESSOR_SECRET}`) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+async function handleProcess(request: Request) {
+  const authorization = request.headers.get("authorization");
+  const authorized = [process.env.CRON_SECRET, process.env.JOB_PROCESSOR_SECRET]
+    .filter((secret): secret is string => Boolean(secret))
+    .some((secret) => authorization === `Bearer ${secret}`);
+  if (!authorized) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   return NextResponse.json({ job: await processNextReviewJob() });
 }
+
+export const GET = handleProcess;
+export const POST = handleProcess;

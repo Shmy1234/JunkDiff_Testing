@@ -6,6 +6,7 @@ type ReviewJobRow = {
   id: string;
   head_sha: string;
   attempts: number;
+  pull_request_id: number;
   pull_requests: {
     number: number;
     title: string;
@@ -21,6 +22,9 @@ export const shouldSkipStaleJob = (jobHeadSha: string, currentHeadSha: string) =
   jobHeadSha !== "resolve" && jobHeadSha !== currentHeadSha;
 
 export const canAttemptJob = (attempts: number) => attempts < 3;
+
+export const selectIncrementalBase = (currentHeadSha: string, headShas: string[]) =>
+  headShas.find((headSha) => headSha !== "resolve" && headSha !== currentHeadSha);
 
 async function getRepositoryInstructions(
   github: Awaited<ReturnType<typeof createInstallationClient>>,
@@ -41,7 +45,7 @@ async function getRepositoryInstructions(
 export async function processNextReviewJob() {
   const admin = createAdminClient();
   const { data } = await admin.from("review_jobs")
-    .select("id,head_sha,attempts,pull_requests(number,title,repositories(installation_id,owner,name))")
+    .select("id,head_sha,attempts,pull_request_id,pull_requests(number,title,repositories(installation_id,owner,name))")
     .in("status", ["queued", "failed"])
     .lt("attempts", 3)
     .order("created_at")
@@ -56,14 +60,28 @@ export async function processNextReviewJob() {
   const repo = pr.repositories;
   try {
     const github = await createInstallationClient({ appId: process.env.GITHUB_APP_ID!, privateKey: process.env.GITHUB_PRIVATE_KEY!, installationId: repo.installation_id });
-    const [{ data: current }, files, repositoryInstructions] = await Promise.all([
+    const [{ data: current }, repositoryInstructions, historyResult] = await Promise.all([
       github.pulls.get({ owner: repo.owner, repo: repo.name, pull_number: pr.number }),
-      github.paginate(github.pulls.listFiles, { owner: repo.owner, repo: repo.name, pull_number: pr.number, per_page: 100 }),
-      getRepositoryInstructions(github, repo.owner, repo.name)
+      getRepositoryInstructions(github, repo.owner, repo.name),
+      admin.from("review_jobs").select("head_sha").eq("pull_request_id", job.pull_request_id).eq("status", "completed").neq("id", job.id).order("updated_at", { ascending: false }).limit(10)
     ]);
     if (shouldSkipStaleJob(job.head_sha, current.head.sha)) {
       await admin.from("review_jobs").update({ status: "skipped", safe_error: "A newer commit replaced this review.", updated_at: new Date().toISOString() }).eq("id", job.id);
       return { id: job.id, status: "skipped" };
+    }
+    const incrementalBase = selectIncrementalBase(current.head.sha, (historyResult.data ?? []).map((item) => item.head_sha));
+    let files;
+    if (incrementalBase) {
+      try {
+        const comparison = await github.repos.compareCommitsWithBasehead({ owner: repo.owner, repo: repo.name, basehead: `${incrementalBase}...${current.head.sha}`, per_page: 100 });
+        files = comparison.data.files?.length
+          ? comparison.data.files
+          : await github.paginate(github.pulls.listFiles, { owner: repo.owner, repo: repo.name, pull_number: pr.number, per_page: 100 });
+      } catch {
+        files = await github.paginate(github.pulls.listFiles, { owner: repo.owner, repo: repo.name, pull_number: pr.number, per_page: 100 });
+      }
+    } else {
+      files = await github.paginate(github.pulls.listFiles, { owner: repo.owner, repo: repo.name, pull_number: pr.number, per_page: 100 });
     }
     const normalized = files.map(file => ({ filename: file.filename, status: file.status, additions: file.additions, deletions: file.deletions, patch: file.patch }));
     const analysis = analyzePullRequest(normalized);

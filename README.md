@@ -27,10 +27,15 @@ Production mode requires every provider variable in `.env.example`.
 Enable GitHub OAuth in Supabase and apply
 `supabase/migrations/202607220001_initial_schema.sql`.
 
-Webhooks create idempotent jobs. A scheduler calls `POST /api/jobs/process` with
-`Authorization: Bearer $JOB_PROCESSOR_SECRET`. The processor fetches the diff,
-runs statistics/risk/test checks, requests structured OpenRouter feedback,
-updates one summary, and publishes at most five valid inline findings.
+Webhooks create idempotent jobs. Vercel Cron calls `GET /api/jobs/process` every
+minute with `Authorization: Bearer $CRON_SECRET`; local processors may use
+`POST` with `$JOB_PROCESSOR_SECRET`. The processor filters and ranks patches,
+fits them to `REVIEW_MAX_CHARACTERS`, runs deterministic checks, requests
+structured OpenRouter feedback with an optional fallback model, updates one
+summary, and publishes at most five deduplicated valid inline findings.
+
+Set `.github/junkdiff.yml` in a connected repository to provide up to 4,000
+characters of repository-specific review instructions.
 
 ## Verify
 
