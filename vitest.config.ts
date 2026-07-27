@@ -6,7 +6,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "apps/web/src"),
-      "@junkdiff/shared": path.resolve(__dirname, "packages/shared/src/index.ts"),
       "@junkdiff/github": path.resolve(__dirname, "packages/github/src/index.ts"),
       "@junkdiff/reviewer": path.resolve(__dirname, "packages/reviewer/src/index.ts")
     }

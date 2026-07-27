@@ -41,7 +41,7 @@
 - Create: `packages/reviewer/package.json`
 
 **Interfaces:**
-- Produces: npm workspace scripts `dev`, `build`, `test`, `typecheck`; validated `publicEnv` and `serverEnv`; workspace imports `@junkdiff/shared`, `@junkdiff/github`, and `@junkdiff/reviewer`.
+- Produces: npm workspace scripts `dev`, `build`, `test`, `typecheck`; validated `publicEnv` and `serverEnv`; workspace imports `@junkdiff/github` and `@junkdiff/reviewer`.
 
 - [ ] Write a failing environment-schema test that rejects missing required server configuration and permits explicit demo mode.
 - [ ] Run `npm test -- apps/web/src/lib/env.test.ts` and confirm failure because the module is absent.
@@ -211,4 +211,3 @@
 - [ ] Run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build`; fix every failure.
 - [ ] Start the production server and verify `/`, `/login`, `/loading`, `/dashboard`, and a repository-detail page in the in-app browser at desktop and mobile widths.
 - [ ] Inspect the final git diff for secrets, generated junk, accidental user-file overwrites, and scope gaps.
-

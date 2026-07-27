@@ -1,5 +1,7 @@
 # Local project context (intentionally private to this workspace)
 context/
+.agents/
+skills-lock.json
 
 # Dependencies and temporary dependency backups
 node_modules/
@@ -7,6 +9,7 @@ node_modules/
 
 # Next.js, Vercel, and build output
 .next/
+apps/web/.next/
 out/
 dist/
 build/
